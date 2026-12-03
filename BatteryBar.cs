@@ -143,16 +143,17 @@ static class Bt
     }
 
     // Order = display priority. Glyphs are Segoe Fluent Icons / MDL2 code points.
-    public static readonly string[] Glyphs = { "", "", "", "", "", "", "" };
+    public static readonly string[] Glyphs = { "", "", "", "", "", "", "", "" }; // mouse, keyboard, earbuds, headphones, speaker, gamepad, phone, bluetooth
     static readonly string[] Patterns = {
         "mouse|master|anywhere|mx ergo|trackball|g pro|g30|g70|g90",       // mouse
         "key|keyboard|k380|k780|craft",                                     // keyboard
         "airpods|buds|earbud|openrun|shokz|wf-|earfun|beats fit|powerbeats", // earbuds
         "headphone|qc|bose|wh-|xm\\d|headset|beats|sennheiser|momentum|arctis", // headphones
+        "speaker|soundcore motion|srs-|jbl|soundlink|boom|flip|marshall",  // speaker
         "controller|xbox|dualsense|dualshock|gamepad|joy-con|8bitdo",       // gamepad
         "phone|iphone|galaxy|pixel",                                        // phone
     };
-    static int KindOf(string name)
+    public static int KindOf(string name)
     {
         for (int i = 0; i < Patterns.Length; i++)
             if (Regex.IsMatch(name, Patterns[i], RegexOptions.IgnoreCase)) return i;
@@ -362,6 +363,8 @@ class Bar : Form
             var ad = new byte[] { 0x07, 0x19, 0x01, 0x14, 0x20, 0x2B, 0x87, 0x05 };
             if (!AirPods.Parse(ad, 0x2014) || AirPods.Parse(ad, 0x200E)) throw new Exception("model match");
             if (AirPods.Detail() != " (buds 80% / 70%, case 50%)") throw new Exception("nibbles: " + AirPods.Detail());
+            if (Bt.KindOf("soundcore Motion X600") != 4 || Bt.KindOf("AirPods Pro") != 2) throw new Exception("kinds");
+            if (Bt.Glyphs.Length != 8) throw new Exception("glyphs");
             Console.WriteLine("ok");
             return;
         }
